@@ -1,0 +1,19 @@
+{
+  "mode" : "amf",
+  "ues" : 50,
+  "ratePps" : 10000,
+  "durationS" : 20,
+  "payloadBytes" : 200,
+  "sent" : 200000,
+  "received" : 200000,
+  "lossPct" : 0.0,
+  "throughputPps" : 10000.0,
+  "throughputMbps" : 16.0,
+  "latencyMs" : {
+    "p50" : 18.966,
+    "p95" : 29.14,
+    "p99" : 33.846
+  },
+  "upfWorkers" : 4,
+  "timestamp" : "2026-11-30T14:09:57.501609300Z"
+}
