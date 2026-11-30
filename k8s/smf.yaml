@@ -1,0 +1,47 @@
+# smf: Deployment (how to run the pods) + Service (stable DNS name and virtual IP for them).
+# Pods come and go with new IPs; other NFs always reach "smf:<port>" through the Service.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smf
+  namespace: netcore5g
+  labels: { app: smf }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: smf }
+  template:
+    metadata:
+      labels: { app: smf }
+    spec:
+      containers:
+        - name: smf
+          image: netcore5g/smf:latest
+          imagePullPolicy: IfNotPresent   # images are side-loaded with "kind load docker-image"
+          envFrom:
+            - configMapRef: { name: netcore5g-config }
+          env:
+            - { name: NF_HOST, value: "smf" }   # advertise the Service name to the NRF
+          ports:
+            - { name: http, containerPort: 8083 }
+          readinessProbe:                  # only send traffic once the app answers
+            httpGet: { path: /actuator/health, port: 8083 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:                   # restart the container if it stops answering
+            httpGet: { path: /actuator/health, port: 8083 }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: smf
+  namespace: netcore5g
+spec:
+  selector: { app: smf }
+  ports:
+    - { name: http, port: 8083, targetPort: 8083 }

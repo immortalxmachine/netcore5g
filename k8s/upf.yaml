@@ -1,0 +1,53 @@
+# upf: Deployment (how to run the pods) + Service (stable DNS name and virtual IP for them).
+# Pods come and go with new IPs; other NFs always reach "upf:<port>" through the Service.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: upf
+  namespace: netcore5g
+  labels: { app: upf }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: upf }
+  template:
+    metadata:
+      labels: { app: upf }
+    spec:
+      containers:
+        - name: upf
+          image: netcore5g/upf:latest
+          imagePullPolicy: IfNotPresent   # images are side-loaded with "kind load docker-image"
+          envFrom:
+            - configMapRef: { name: netcore5g-config }
+          env:
+            - { name: NF_HOST, value: "upf" }   # advertise the Service name to the NRF
+          ports:
+            - { name: http, containerPort: 8084 }
+            - { name: control, containerPort: 8805 }
+            - { name: n3, containerPort: 2152, protocol: UDP }
+            - { name: n6, containerPort: 2153, protocol: UDP }
+          readinessProbe:                  # only send traffic once the app answers
+            httpGet: { path: /actuator/health, port: 8084 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:                   # restart the container if it stops answering
+            httpGet: { path: /actuator/health, port: 8084 }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: upf
+  namespace: netcore5g
+spec:
+  selector: { app: upf }
+  ports:
+    - { name: http, port: 8084, targetPort: 8084 }
+    - { name: control, port: 8805, targetPort: 8805 }
+    - { name: n3, port: 2152, targetPort: 2152, protocol: UDP }   # a Service can mix TCP and UDP ports
+    - { name: n6, port: 2153, targetPort: 2153, protocol: UDP }

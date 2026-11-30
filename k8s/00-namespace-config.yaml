@@ -1,0 +1,21 @@
+# Everything lives in its own namespace so `kubectl delete ns netcore5g` cleans up.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: netcore5g
+---
+# Shared configuration, injected into pods as environment variables (envFrom).
+# Changing config = edit this + `kubectl rollout restart`, no image rebuild.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: netcore5g-config
+  namespace: netcore5g
+data:
+  NRF_URL: "http://nrf:8081"     # "nrf" resolves via cluster DNS to the nrf Service
+  SMF_URL: "http://smf:8083"
+  UPF_HOST: "upf"
+  UPF_WORKERS: "2"
+  UE_IP_POOL: "10.45.0.0/16"
+  DN_HOST: "traffic-gen"         # simulated data network = traffic-gen echo socket
+  DN_PORT: "9000"

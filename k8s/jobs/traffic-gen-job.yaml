@@ -1,0 +1,33 @@
+# One-off load test inside the cluster:  kubectl apply -f k8s/traffic-gen-job.yaml
+# A Job (not a Deployment): it runs to completion once. The Service gives it the stable DNS name
+# "traffic-gen" that the SMF uses as the data network (DN_HOST) and as the gNB address.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: traffic-gen
+  namespace: netcore5g
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels: { app: traffic-gen }
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: traffic-gen
+          image: netcore5g/traffic-gen:latest
+          imagePullPolicy: IfNotPresent
+          args: ["--mode", "amf", "--amf-url", "http://amf:8082", "--upf-host", "upf",
+                 "--gnb-host", "traffic-gen", "--gnb-port", "40000", "--ues", "20", "--rate", "1000", "--duration", "10",
+                 "--out", "/tmp/loadtest.json"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: traffic-gen
+  namespace: netcore5g
+spec:
+  selector: { app: traffic-gen }
+  ports:
+    - { name: dn, port: 9000, targetPort: 9000, protocol: UDP }     # uplink from the UPF (data network)
+    - { name: gnb, port: 40000, targetPort: 40000, protocol: UDP }  # downlink GTP-U from the UPF
