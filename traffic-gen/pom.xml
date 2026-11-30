@@ -12,7 +12,18 @@
     <name>traffic-gen</name>
     <description>UDP load generator playing gNB + DN, measures throughput, loss and latency</description>
 
+    <properties>
+        <!-- becomes Main-Class in the fat jar (shade config inherited from the Spring Boot parent) -->
+        <start-class>com.netcore5g.trafficgen.TrafficGen</start-class>
+    </properties>
+
     <dependencies>
+        <!-- reuse the UPF's GtpuHeader so both ends encode the header with the same code -->
+        <dependency>
+            <groupId>com.netcore5g</groupId>
+            <artifactId>upf</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
@@ -23,4 +34,28 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
+
+    <build>
+        <!-- produces traffic-gen/target/traffic-gen.jar: java -jar traffic-gen/target/traffic-gen.jar -->
+        <finalName>traffic-gen</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <configuration>
+                    <createDependencyReducedPom>false</createDependencyReducedPom>
+                    <!-- the upf jar is itself a fat jar (it contains Jackson), so the same classes arrive
+                         twice; they are identical, so silence the overlap warning noise -->
+                    <filters combine.children="append">
+                        <filter>
+                            <artifact>com.netcore5g:upf</artifact>
+                            <includes>
+                                <include>com/netcore5g/**</include>
+                            </includes>
+                        </filter>
+                    </filters>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>
