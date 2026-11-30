@@ -13,3 +13,4 @@ venv/
 analytics/data/*.csv
 !analytics/data/.gitkeep
 docs/screenshots/raw/
+logs/
