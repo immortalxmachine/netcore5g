@@ -1,0 +1,8 @@
+requests==2.32.3
+pandas==2.2.3
+numpy==2.2.1
+scikit-learn==1.6.1
+matplotlib==3.10.0
+pytest==8.3.4
+# matplotlib dependency, pinned so 3.3.x deprecation warnings don't flood pytest output
+pyparsing==3.2.1
