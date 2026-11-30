@@ -14,6 +14,10 @@ spec:
     metadata:
       labels: { app: amf }
     spec:
+      # Kubernetes normally injects env vars for every Service, e.g. SMF_PORT=tcp://10.96.0.12:8083.
+      # That would clash with our own SMF_PORT/NRF_PORT/AMF_PORT settings (Spring would try to listen on
+      # "tcp://..."). We use cluster DNS for discovery, so we turn the legacy service links off.
+      enableServiceLinks: false
       containers:
         - name: amf
           image: netcore5g/amf:latest

@@ -13,6 +13,7 @@ spec:
       labels: { app: traffic-gen }
     spec:
       restartPolicy: Never
+      enableServiceLinks: false   # see k8s/nrf.yaml
       containers:
         - name: traffic-gen
           image: netcore5g/traffic-gen:latest
