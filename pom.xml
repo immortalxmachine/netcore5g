@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  NetCore5G parent POM.
+  Every network function (NF) is a Maven module. The Spring Boot parent gives us
+  managed dependency versions (Jackson, JUnit 5, etc.) even for the plain-Java
+  modules (upf, traffic-gen), which simply don't use the Spring starters.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.5</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.netcore5g</groupId>
+    <artifactId>netcore5g-parent</artifactId>
+    <version>0.1.0</version>
+    <packaging>pom</packaging>
+    <name>NetCore5G</name>
+    <description>Simplified 5G core network-function simulator (simulated traffic only)</description>
+
+    <modules>
+        <module>common</module>
+        <module>nrf</module>
+        <module>smf</module>
+        <module>amf</module>
+        <module>upf</module>
+        <module>traffic-gen</module>
+    </modules>
+
+    <properties>
+        <java.version>17</java.version>
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+</project>
