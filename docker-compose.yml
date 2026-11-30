@@ -1,5 +1,5 @@
 # One-command demo:   ./mvnw -B package -DskipTests && docker compose up --build -d
-# Load test:          docker compose --profile load run --rm traffic-gen --mode amf --ues 50 --rate 5000 --duration 30
+# Load test:          docker compose --profile load run --rm --use-aliases traffic-gen --mode amf --ues 50 --rate 5000 --duration 30
 # All traffic is SIMULATED: traffic-gen plays the gNB (radio side) and the data network.
 name: netcore5g
 
@@ -68,6 +68,11 @@ services:
     build: ./traffic-gen
     image: netcore5g/traffic-gen:latest
     profiles: ["load"]
+    # `docker compose run` containers don't get the service DNS name by default; this alias (used with
+    # `run --use-aliases`) lets the UPF reach "traffic-gen" as both the gNB and the data network.
+    networks:
+      default:
+        aliases: [traffic-gen]
     command: ["--mode", "amf", "--amf-url", "http://amf:8082", "--upf-host", "upf",
               "--gnb-host", "traffic-gen", "--gnb-port", "40000", "--ues", "50", "--rate", "5000", "--duration", "30",
               "--out", "/results/loadtest.json"]
