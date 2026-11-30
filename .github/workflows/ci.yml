@@ -57,11 +57,11 @@ jobs:
       # It must be running before registration: the SMF points each rule's DN at "traffic-gen".
       - name: Register UEs + short load test (simulated traffic)
         run: |
-          chmod 777 results   # the container runs as non-root uid 10001 and writes loadtest.json here
+          chmod 777 results   # the container runs as non-root uid 10001; it writes a NEW file (the committed one is runner-owned)
           docker compose --profile load run --rm --use-aliases traffic-gen --mode amf --amf-url http://amf:8082 \
             --upf-host upf --gnb-host traffic-gen --gnb-port 40000 --ues 10 --rate 1000 --duration 5 \
-            --out /results/loadtest.json
-          cat results/loadtest.json
+            --out /results/ci-loadtest.json
+          cat results/ci-loadtest.json
       - run: curl -fsS localhost:8084/metrics
       - if: failure()
         run: docker compose logs --no-color
