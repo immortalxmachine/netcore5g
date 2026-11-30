@@ -1,0 +1,23 @@
+{
+  "name": "NetCore5G",
+  "tagline": "Simplified 5G core network-function simulator (simulated traffic)",
+  "repo": "https://github.com/immortalxmachine/netcore5g",
+  "stack": ["Java 17", "Spring Boot 3", "UDP/TCP sockets", "multithreading", "GTP-U", "Docker", "Kubernetes (kind)", "GitHub Actions", "Python", "scikit-learn"],
+  "metrics": {
+    "tests_passing": 115,
+    "loadtest_5000pps_30s": {"sent": 150000, "received": 150000, "loss_pct": 0.0, "p50_ms": 3.387, "p95_ms": 5.613, "p99_ms": 6.972, "source": "results/loadtest.json"},
+    "zero_loss_up_to_round_trips_per_s": 10000,
+    "anomaly_f1": {"isolation_forest": 0.8387, "zscore_baseline": 0.7143, "source": "analytics/metrics.json"}
+  },
+  "images": [
+    "docs/screenshots/demo.gif",
+    "docs/screenshots/01-compose-up.png",
+    "docs/screenshots/02-ue-registration.png",
+    "docs/screenshots/03-upf-metrics.png",
+    "docs/screenshots/04-loadtest.png",
+    "docs/screenshots/05-anomaly.png",
+    "docs/screenshots/06-kubectl-pods.png",
+    "docs/screenshots/07-ci-green.png"
+  ],
+  "note": "All traffic and KPI data are simulated; numbers come from real runs of this code."
+}
