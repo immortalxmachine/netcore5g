@@ -1,0 +1,77 @@
+# One-command demo:   ./mvnw -B package -DskipTests && docker compose up --build -d
+# Load test:          docker compose --profile load run --rm traffic-gen --mode amf --ues 50 --rate 5000 --duration 30
+# All traffic is SIMULATED: traffic-gen plays the gNB (radio side) and the data network.
+name: netcore5g
+
+x-nf-env: &nf-env
+  NRF_URL: http://nrf:8081
+
+services:
+  nrf:
+    build: ./nrf
+    image: netcore5g/nrf:latest
+    ports: ["8081:8081"]
+    healthcheck: &health
+      test: ["CMD", "curl", "-fsS", "http://localhost:8081/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  upf:
+    build: ./upf
+    image: netcore5g/upf:latest
+    environment:
+      <<: *nf-env
+      NF_HOST: upf
+      UPF_WORKERS: "4"
+    ports:
+      - "8084:8084"          # /metrics, /fault, health
+      - "2152:2152/udp"      # N3 GTP-U
+    depends_on:
+      nrf: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD", "curl", "-fsS", "http://localhost:8084/actuator/health"]
+
+  smf:
+    build: ./smf
+    image: netcore5g/smf:latest
+    environment:
+      <<: *nf-env
+      NF_HOST: smf
+      UPF_HOST: upf          # fallback if the NRF has no UPF yet
+      DN_HOST: traffic-gen   # the simulated data network is the traffic generator's echo socket
+      DN_PORT: "9000"
+    ports: ["8083:8083"]
+    depends_on:
+      upf: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD", "curl", "-fsS", "http://localhost:8083/actuator/health"]
+
+  amf:
+    build: ./amf
+    image: netcore5g/amf:latest
+    environment:
+      <<: *nf-env
+      NF_HOST: amf
+      SMF_URL: http://smf:8083
+    ports: ["8082:8082"]
+    depends_on:
+      smf: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD", "curl", "-fsS", "http://localhost:8082/actuator/health"]
+
+  # Not started by `up`; run on demand with --profile load
+  traffic-gen:
+    build: ./traffic-gen
+    image: netcore5g/traffic-gen:latest
+    profiles: ["load"]
+    command: ["--mode", "amf", "--amf-url", "http://amf:8082", "--upf-host", "upf",
+              "--gnb-host", "traffic-gen", "--gnb-port", "40000", "--ues", "50", "--rate", "5000", "--duration", "30",
+              "--out", "/results/loadtest.json"]
+    volumes:
+      - ./results:/results
+    depends_on:
+      amf: { condition: service_healthy }
