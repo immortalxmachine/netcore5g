@@ -1,0 +1,49 @@
+{
+  "generated_at": "2026-11-30T14:15:18+00:00",
+  "note": "simulated traffic (NetCore5G traffic-gen); faults injected via UPF /fault",
+  "csv": "analytics/data/kpis.csv",
+  "n_samples": 119,
+  "run_seconds": 119.0,
+  "n_fault_windows": 2,
+  "n_fault_samples": 14,
+  "params": {
+    "features": [
+      "pps_in",
+      "pps_out",
+      "drop_rate",
+      "throughput_mbps",
+      "mean_latency_us"
+    ],
+    "isolation_forest": {
+      "mode": "unsupervised",
+      "fit_samples": 119,
+      "warmup_fraction": null,
+      "contamination": "auto",
+      "n_estimators": 200,
+      "random_state": 42
+    },
+    "zscore": {
+      "window": 20,
+      "threshold": 3.0,
+      "past_only": true
+    }
+  },
+  "isolation_forest": {
+    "precision": 0.7647,
+    "recall": 0.9286,
+    "f1": 0.8387,
+    "tp": 13,
+    "fp": 4,
+    "fn": 1,
+    "tn": 101
+  },
+  "zscore": {
+    "precision": 0.7143,
+    "recall": 0.7143,
+    "f1": 0.7143,
+    "tp": 10,
+    "fp": 4,
+    "fn": 4,
+    "tn": 101
+  }
+}
