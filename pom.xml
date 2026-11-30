@@ -31,6 +31,8 @@
         <module>amf</module>
         <module>upf</module>
         <module>traffic-gen</module>
+        <!-- last: launches the jars built above as real processes -->
+        <module>e2e</module>
     </modules>
 
     <properties>
