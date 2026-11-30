@@ -1,14 +1,21 @@
 {
-  "name": "NetCore5G",
-  "tagline": "Simplified 5G core network-function simulator (simulated traffic)",
-  "repo": "https://github.com/immortalxmachine/netcore5g",
-  "stack": ["Java 17", "Spring Boot 3", "UDP/TCP sockets", "multithreading", "GTP-U", "Docker", "Kubernetes (kind)", "GitHub Actions", "Python", "scikit-learn"],
-  "metrics": {
-    "tests_passing": 115,
-    "loadtest_5000pps_30s": {"sent": 150000, "received": 150000, "loss_pct": 0.0, "p50_ms": 3.387, "p95_ms": 5.613, "p99_ms": 6.972, "source": "results/loadtest.json"},
-    "zero_loss_up_to_round_trips_per_s": 10000,
-    "anomaly_f1": {"isolation_forest": 0.8387, "zscore_baseline": 0.7143, "source": "analytics/metrics.json"}
-  },
+  "title": "NetCore5G",
+  "tagline": "Simplified 5G core simulator: Spring Boot NFs, multithreaded UDP user plane with GTP-U, Kubernetes, anomaly detection",
+  "category": "Software",
+  "highlights": [
+    "Built NRF, AMF and SMF as Spring Boot microservices with REST service discovery, heartbeat expiry and a UE registration state machine.",
+    "Wrote a multithreaded UDP UPF with GTP-U tunnelling and a TCP control channel; forwarded 150,000/150,000 round trips at 5,000/s, p99 7.0 ms.",
+    "Load-tested to saturation: zero loss up to 10,000 round trips/s; 115 automated tests incl. a black-box end-to-end test.",
+    "IsolationForest flagged injected UPF faults at F1 0.84 vs 0.71 z-score; deployed via Docker Compose and Kubernetes (kind) in CI."
+  ],
+  "metrics": [
+    { "label": "Round trips at 5k/s", "value": "150K, 0% loss" },
+    { "label": "p99 latency", "value": "7.0 ms" },
+    { "label": "Tests", "value": "115" },
+    { "label": "Anomaly F1", "value": "0.84" }
+  ],
+  "featured": true,
+  "order": 1,
   "images": [
     "docs/screenshots/demo.gif",
     "docs/screenshots/01-compose-up.png",
